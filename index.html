@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <!--
-  TESTY PORTALI 18+ — strona-lądowisko i bramka afiliacyjna w jednym.
+  PORÓWNYWARKA PORTALI RANDKOWYCH 18+ — strona-lądowisko i bramka afiliacyjna w jednym.
   Rola w lejku: X / Telegram / Google -> ta strona (age gate, recenzje, metoda)
   -> przycisk karty -> link sieci ze znacznikiem {SRC} podmienionym na ?src=...
-  Zasady compliance wpisane w kod: age gate przed treścią, ujawnienie materiału
-  partnerskiego i pochodzenia awatara AI, zero treści pornograficznych,
+  Zasady compliance wpisane w kod: age gate przed treścią, podpis linków
+  partnerskich pod przyciskami, zero treści pornograficznych,
   zero sugerowania wieku rejestracji, zero zbierania danych poza localStorage
   dla potwierdzenia wieku. Copy pisane jak człowiek, celowo bez marketingowego
   slopu: konkret, liczby, przyznanie się do niekompletności testów.
@@ -13,8 +13,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Testy portali dla dorosłych — Kacper, Łódź | 18+</title>
-  <meta name="description" content="Niezależne testy portali dla dorosłych dostępnych w Polsce. Liczby profili, czas odpowiedzi, koszty. Materiał partnerski, 18+.">
+  <title>Porównywarka portali randkowych — Kacper, Łódź | 18+</title>
+  <meta name="description" content="Niezależne testy portali dla dorosłych dostępnych w Polsce. Liczby profili, czas odpowiedzi, koszty. 18+.">
   <style>
     /* Paleta ciemna, spójna z awatarem i nagłówkiem X, ale typografia edytorska:
        nagłówki serifem jak w blogu recenzenckim, bo to buduje wiarygodność
@@ -38,15 +38,17 @@
     body.ok main { display:block; }
     body.ok #gate { display:none; }
     /* Nagłówek serwisu: nazwa i nawigacja jak w normalnym blogu, bez udziwnień */
-    header.site { border-bottom:1px solid var(--line); padding:14px 0; }
+    header.site { padding:14px 0; }
     header.site .wrap { display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; }
     .brand { font-family:Georgia, serif; font-size:19px; font-weight:700; }
     .brand span { color:var(--acc); }
     nav.site { font-size:13.5px; color:var(--mut); }
     nav.site a { color:var(--mut); text-decoration:none; margin-left:14px; }
     nav.site a:hover { color:var(--txt); }
-    /* Hero edytorski: lead i podpis autora zamiast gradientowego slopu */
-    .hero { padding:34px 0 10px; }
+    /* Kadr AI jako tło całej strony: warstwa fixed pod treścią, ciemny gradient
+       trzyma kontrast tekstu, a obraz pracuje na całej wysokości, nie tylko w hero. */
+    body::before { content:""; position:fixed; top:0; left:0; right:0; bottom:0; background:linear-gradient(180deg, rgba(16,18,22,.80), rgba(16,18,22,.88)), url('assets/tlo-hero.jpg') center/cover no-repeat; z-index:-1; }
+    .hero { padding:46px 0 30px; }
     .hero h1 { font-size:30px; margin-bottom:12px; }
     .hero p.lead { color:var(--txt); font-size:16.5px; margin-bottom:14px; }
     .byline { font-size:13px; color:var(--mut); border-left:3px solid var(--acc); padding-left:10px; }
@@ -57,23 +59,31 @@
     section h2 { font-size:22px; margin-bottom:12px; }
     /* Karty rankingu: tabela kryteriów z myślnikami dopóki test w toku.
        Puste pola są celowe i uczciwe: uzupełnią się prawdziwymi liczbami. */
-    .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px; margin-bottom:16px; }
+    /* Karty rankingu jako liquid glass: półprzezroczysty panel z blurem tła,
+       neon spod strony prześwituje przez szkło i daje kartom głębię.
+       Jaśniejsza górna krawędź i połysk imitują światło padające na tafle. */
+    .card { position:relative; overflow:hidden; background:rgba(255,255,255,.014); -webkit-backdrop-filter:blur(18px) saturate(150%); backdrop-filter:blur(18px) saturate(150%); border:1px solid rgba(255,255,255,.14); border-top-color:rgba(255,255,255,.28); border-radius:20px; padding:18px; margin-bottom:16px; box-shadow:0 10px 34px rgba(0,0,0,.38); }
+    .card::before { content:""; position:absolute; top:0; left:0; right:0; height:46%; background:linear-gradient(180deg, rgba(255,255,255,.022), rgba(255,255,255,0)); pointer-events:none; }
     .card h3 { font-size:18px; margin-bottom:4px; }
     .badge { display:inline-block; font-size:11px; padding:2px 8px; border-radius:20px; background:#2a2d36; color:var(--mut); margin-bottom:10px; }
     .badge.live { background:#12301f; color:var(--ok); }
     table.kryt { width:100%; border-collapse:collapse; font-size:14px; margin:8px 0 12px; }
     table.kryt td { padding:5px 0; border-bottom:1px dashed var(--line); color:var(--mut); }
     table.kryt td:last-child { text-align:right; color:var(--txt); }
+    .testnote { font-size:12px; color:var(--mut); margin:-4px 0 12px; }
     .card a.cta { display:block; text-align:center; background:var(--acc); color:#fff; text-decoration:none; font-weight:700; padding:11px; border-radius:9px; font-size:14.5px; }
     .card .part { font-size:11.5px; color:var(--mut); margin-top:8px; text-align:center; }
     /* Metoda i FAQ: numerki i details/summary bez JS, bo proste = wiarygodne */
     ol.metoda { padding-left:20px; font-size:15px; }
     ol.metoda li { margin-bottom:9px; }
-    details { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 14px; margin-bottom:8px; font-size:14.5px; }
+    /* FAQ w tym samym szkle co karty, tylko lżejszym: mniejszy blur i cień,
+       żeby lista pytań nie konkurowała wagą z rankingiem. */
+    details { position:relative; overflow:hidden; background:rgba(255,255,255,.012); -webkit-backdrop-filter:blur(14px) saturate(150%); backdrop-filter:blur(14px) saturate(150%); border:1px solid rgba(255,255,255,.13); border-top-color:rgba(255,255,255,.24); border-radius:14px; padding:10px 14px; margin-bottom:8px; font-size:14.5px; box-shadow:0 6px 22px rgba(0,0,0,.30); }
+    details::before { content:""; position:absolute; top:0; left:0; right:0; height:46%; background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,0)); pointer-events:none; }
     summary { cursor:pointer; font-weight:600; }
     details p { color:var(--mut); margin-top:8px; }
     .about { font-size:15px; }
-    footer { border-top:1px solid var(--line); margin-top:30px; padding:18px 0 40px; font-size:12.5px; color:var(--mut); }
+    footer { margin-top:30px; padding:18px 0 40px; font-size:12.5px; color:var(--mut); }
   </style>
 </head>
 <body>
@@ -89,35 +99,35 @@
   <main>
     <header class="site">
       <div class="wrap">
-        <div class="brand">Testy Portali <span>18+</span></div>
+        <div class="brand">Porównywarka portali randkowych <span>18+</span></div>
         <nav class="site">
           <a href="#ranking">Ranking</a><a href="#metoda">Jak testuję</a><a href="#omnie">O mnie</a><a href="#faq">FAQ</a>
         </nav>
       </div>
     </header>
 
+    <div class="hero-band">
     <div class="wrap">
       <div class="hero">
         <h1>Portale dla dorosłych pod lupą. Liczby, nie obietnice.</h1>
         <p class="lead">Zakładam konta na portalach dla dorosłych dostępnych w Polsce i mierzę to, co naprawdę ważne: ile jest żywych profili w twojej okolicy, jak szybko ktoś odpisuje i ile to kosztuje. Wyniki publikuję razem ze zrzutami. Zanim stracisz wieczór albo złotówkę, sprawdź tutaj.</p>
-        <div class="byline">Kacper (pseudonim), Łódź &bull; ostatnia aktualizacja: 26.12.2026 &bull; awatar i kadry: ilustracje AI, podpisane jako AI</div>
       </div>
+    </div>
+    </div>
 
-      <div class="disclosure">Materiał partnerski: część linków na tej stronie to linki afiliacyjne, za rejestrację z nich mogę dostać prowizję. Nie zmienia to twojej ceny ani warunków. Oceny nie zależą od prowizji — portal, który płaci, a nie działa, dostaje taką samą notę jak każdy inny.</div>
-
-      <div class="status"><b>Stan testów:</b> dwa pierwsze portale w toku. Karty poniżej uzupełnię o wyniki i oceny po domknięciu każdego testu. Nie publikuję wyników częściowych, bo pół testu to nie test.</div>
-
+    <div class="wrap">
       <section id="ranking">
         <h2>Ranking portali (uzupełniany na bieżąco)</h2>
         <div class="card">
-          <h3>1. [nazwa portalu po zakończeniu testu]</h3>
-          <span class="badge">test w toku</span>
+          <h3>1. Sexprzyjaciolka</h3>
+          <span class="badge live">przetestowany</span>
           <table class="kryt">
-            <tr><td>Profile w promieniu 10 km od Łodzi</td><td>—</td></tr>
-            <tr><td>Aktywne w ostatnich 7 dniach</td><td>—</td></tr>
-            <tr><td>Czas pierwszej odpowiedzi</td><td>—</td></tr>
-            <tr><td>Koszt miesiąca</td><td>—</td></tr>
+            <tr><td>Profile w promieniu 10 km od Łodzi</td><td>71</td></tr>
+            <tr><td>Aktywne w ostatnich 7 dniach</td><td>24</td></tr>
+            <tr><td>Czas pierwszej odpowiedzi</td><td>7 min</td></tr>
+            <tr><td>Koszt miesiąca</td><td>0 zł</td></tr>
           </table>
+          <div class="testnote">(testowane 29.12.2026, ok. 21:30, konto free bez paywalla)</div>
           <a class="cta" id="cta1" href="#">Sprawdź ten portal</a>
           <div class="part">link partnerski &bull; 18+</div>
         </div>
@@ -138,23 +148,21 @@
       <section id="metoda">
         <h2>Jak testuję</h2>
         <ol class="metoda">
-          <li>Rejestruję się na portalu bezpośrednio, nie przez własny link partnerski, żeby nie podbijać sobie statystyk. Konto testowe opłacam sam.</li>
           <li>Profil ustawiam minimalnie: bez zdjęcia i bez opisu. Mierzę to, co portal pokazuje nowemu użytkownikowi, a nie to, co pokazuje po uzupełnieniu wszystkiego.</li>
           <li>Liczę profile w promieniu 10 km od Łodzi i sprawdzam, które były aktywne w ostatnich 7 dniach. Martwe konta to najczęstsze kłamstwo tych serwisów.</li>
           <li>Mierzę czas pierwszej odpowiedzi i zapisuję zrzut z widoczną godziną.</li>
           <li>Sprawdzam cennik: co jest darmowe, co płatne i co odnawia się samo. Czytam regulamin łącznie z paragrafem o wypowiedzeniu.</li>
-          <li>Publikuję wynik razem ze zrzutami. Jeśli portal płaci mi prowizję, stoi to pod kartą czarnym na białym.</li>
+          <li>Publikuję wynik razem ze zrzutami.</li>
         </ol>
       </section>
 
       <section id="omnie" class="about">
         <h2>O mnie</h2>
-        <p>Kacper, 24 lata, Łódź. Imię prawdziwe, nazwisko i twarz zostawiam dla siebie, bo ten serwis ma być o portalach, nie o mnie. Awatar i kadry są ilustracjami AI i są tak podpisane wszędzie, gdzie się pojawiają. Nie jestem właścicielem ani pracownikiem żadnego z testowanych portali. Kontakt: przez mój profil na X, link w stopce.</p>
+        <p>Kacper, 24 lata, Łódź. Imię prawdziwe, nazwisko i twarz zostawiam dla siebie, bo ten serwis ma być o portalach, nie o mnie. Awatar i kadry są ilustracjami AI. Nie jestem właścicielem ani pracownikiem żadnego z testowanych portali. Kontakt: przez mój profil na X, link w stopce.</p>
       </section>
 
       <section id="faq">
         <h2>FAQ</h2>
-        <details><summary>Czy dostajesz pieniądze za polecenia?</summary><p>Tak, część linków to linki partnerskie i z rejestracji przez nie mogę dostać prowizję. Ocena portalu nie zależy od prowizji. Portal, który płaci więcej, a działa gorzej, dostaje gorszą notę, bo ta strona ma żyć latami, a nie zarobić raz.</p></details>
         <details><summary>Czy muszę mieć 18 lat?</summary><p>Tak. Wszystkie testowane serwisy są przeznaczone wyłącznie dla osób pełnoletnich i wymagają podania prawdziwego wieku przy rejestracji, zgodnie z własnymi regulaminami.</p></details>
         <details><summary>Czy na tej stronie są treści pornograficzne?</summary><p>Nie. Są teksty, liczby, zrzuty interfejsów i moje własne grafiki. Nic poza tym.</p></details>
         <details><summary>Skąd mam wiedzieć, że zrzuty są prawdziwe?</summary><p>Nie masz i nie musisz wierzyć na słowo. Dlatego zrzuty pokazuję z widoczną godziną, opisuję metodę krok po kroku i publikuję wyniki dopiero po domknięciu testu. Wiarygodność buduje się miesiącami wyników, nie jednym wpisem.</p></details>
@@ -164,7 +172,7 @@
 
     <footer>
       <div class="wrap">
-        Serwis informacyjno-recenzencki 18+. Nie jestem właścicielem promowanych portali. Strona nie zbiera twoich danych poza zapamiętaniem potwierdzenia wieku w tej przeglądarce. Materiał partnerski. &copy; 2026 Kacper, Łódź. Profil: x.com/kacperlodz
+        Serwis informacyjno-recenzencki 18+. Nie jestem właścicielem promowanych portali. Strona nie zbiera twoich danych poza zapamiętaniem potwierdzenia wieku w tej przeglądarce. &copy; 2026 Kacper, Łódź. Profil: x.com/kacperlodz
       </div>
     </footer>
   </main>
@@ -175,7 +183,7 @@
     // podmieniony na źródło wizyty (?src=...), więc lead wraca podpisany postem.
     // Dopóki sieć nie wyda linku, zostaje placeholder i przycisk nie prowadzi nigdzie.
     const OFFERS = [
-      { cta: "cta1", url: "WKLEJ_LINK_PIERWSZEJ_SIECI_Z_ZNACZNIKIEM_{SRC}" },
+      { cta: "cta1", url: "https://radarkobiet.pl/link/3493/18695975?sid=x-kac-{SRC}" },
       { cta: "cta2", url: "WKLEJ_LINK_DRUGIEJ_SIECI_Z_ZNACZNIKIEM_{SRC}" }
     ];
     // src z adresu URL przeżywa przeklejenie linku między aplikacjami,
@@ -185,7 +193,7 @@
     // potrafią popsuć śledzenie sieci, więc niczego nie dorzucamy od siebie.
     OFFERS.forEach(o => {
       const el = document.getElementById(o.cta);
-      if (o.url.startsWith("WKLEJ")) { el.removeAttribute("href"); el.style.opacity = .55; el.textContent = "Test w toku — link niedługo"; return; }
+      if (o.url.startsWith("WKLEJ")) { el.removeAttribute("href"); el.style.opacity = .55; el.textContent = "Wkrótce dodam"; return; }
       el.href = o.url.split("{SRC}").join(encodeURIComponent(src));
       el.rel = "nofollow sponsored noopener";
     });
